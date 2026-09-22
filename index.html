@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1020">
+<title>Notas de emergencia</title>
+<style>
+:root{
+  --bg:#0b1020; --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.10); --line:rgba(255,255,255,.14);
+  --ink:#f3f5fb; --dim:#aab3c9; --dim2:#7d879f;
+  --ritmo:#22c55e; --dictado:#f97316; --entonacion:#4a9eff; --ritmo_entonado:#a855f7; --teoria:#ec4899;
+  --ok:#5ce8a8; --mal:#ff7a8a; --acc:#ffd600;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;padding:max(12px,env(safe-area-inset-top)) 14px 40px}
+h1{font-size:15px;margin:4px 0 12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:10px}
+h1 .dot{width:10px;height:10px;border-radius:3px;background:var(--acc)}
+h1 small{margin-left:auto;font-weight:700;letter-spacing:0;text-transform:none;color:var(--dim2);font-size:11px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.lbl{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--dim2);width:100%;margin-bottom:-4px}
+.btn{font:inherit;font-size:13.5px;font-weight:800;color:var(--dim);background:var(--panel);border:1px solid var(--line);
+  border-radius:9px;padding:9px 13px;cursor:pointer;min-height:40px;min-width:44px}
+.btn.on{color:#0b1020;background:var(--c,#fff);border-color:transparent}
+.btn.tipo{--c:var(--tc)}
+.btn.sec{font-size:12px;font-weight:700}
+.btn.acc{color:#0b1020;background:var(--acc);border-color:transparent}
+.btn:disabled{opacity:.4;cursor:default}
+input[type=text],input[type=number],input[type=date]{font:inherit;font-size:15px;font-weight:800;color:var(--ink);background:rgba(0,0,0,.35);
+  border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:40px;width:110px}
+input[type=date]{width:160px;font-weight:700;color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.card h2{margin:0 0 10px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--tc,var(--dim))}
+.al{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid rgba(255,255,255,.07)}
+.al:first-of-type{border-top:none}
+.al .n{font-size:12px;color:var(--dim2);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.al .nom{font-size:14.5px;font-weight:700;line-height:1.2}
+.al .nom small{display:block;font-size:11px;color:var(--dim2);font-weight:600}
+.notas{display:flex;gap:6px;align-items:center}
+.nota{width:64px;text-align:center;font-size:17px!important;font-weight:900!important;padding:6px 4px!important}
+.nota.ok{color:var(--ok)!important;border-color:color-mix(in srgb,var(--ok) 50%,transparent)!important}
+.nota.mal{color:var(--mal)!important;border-color:color-mix(in srgb,var(--mal) 50%,transparent)!important}
+.aus{font-size:11px;font-weight:900;padding:6px 8px;min-height:36px;min-width:36px}
+.aus.on{background:rgba(255,255,255,.25);color:#fff}
+.sub{font-size:11.5px;color:var(--dim2);line-height:1.45}
+.estado{font-size:12px;color:var(--dim2);margin-top:8px;min-height:1.2em}
+.estado.ok{color:var(--ok)} .estado.err{color:var(--mal)}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist button{text-align:left;display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center}
+.hist .b{width:8px;height:26px;border-radius:99px;background:var(--tc)}
+.hist .t{font-size:13px;font-weight:800;color:var(--ink)}
+.hist .t small{display:block;font-size:11px;color:var(--dim2);font-weight:600}
+.hist .k{font-size:11px;color:var(--dim2);font-weight:700}
+textarea{width:100%;font:12px/1.5 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.4);color:var(--dim);border:1px solid var(--line);border-radius:9px;padding:8px;min-height:120px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0b1020;font-weight:800;font-size:13px;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.sello{position:fixed;top:6px;right:10px;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#0b1020;background:var(--acc);border-radius:5px;padding:2px 7px;text-transform:uppercase}
+</style></head>
+<body>
+<div class="sello">Emergencia</div>
+<h1><span class="dot"></span>Notas de emergencia <small id="v">guardado local en este aparato</small></h1>
+
+<div class="fila"><span class="lbl">Curso</span>
+  <button class="btn" data-curso="4Ge">4º GE</button>
+  <button class="btn" data-curso="2Gp">2º GP</button>
+</div>
+<div class="fila" id="f-grupo"><span class="lbl">Grupo</span></div>
+<div class="fila" id="f-tipo"><span class="lbl">Qué corriges</span></div>
+<div class="fila">
+  <span class="lbl">Lección / dictado nº · fecha</span>
+  <input type="text" id="numero" placeholder="nº" inputmode="text">
+  <input type="date" id="fecha">
+  <button class="btn sec" id="btn-abrir">Abrir</button>
+</div>
+
+<div class="card" id="c-lista" hidden>
+  <h2 id="tit-lista"></h2>
+  <div id="lista"></div>
+  <div class="estado" id="estado"></div>
+  <div class="fila" style="margin-top:10px">
+    <button class="btn sec" id="btn-copiar">📋 Copiar para Claude</button>
+    <button class="btn sec" id="btn-json">⬇︎ Descargar .json</button>
+    <button class="btn sec" id="btn-borrar">🗑 Vaciar esta corrección</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Correcciones guardadas en este aparato</h2>
+  <div class="hist" id="hist"><span class="sub">Todavía ninguna.</span></div>
+  <div class="fila" style="margin-top:10px">
+    <button class="btn sec" id="btn-todo">📋 Copiar TODO para Claude</button>
+    <button class="btn sec" id="btn-precarga">↻ Precargar alumnos (necesita red)</button>
+  </div>
+  <div class="estado" id="estado-precarga"></div>
+</div>
+
+<div class="card">
+  <h2>Cómo se usa</h2>
+  <div class="sub">
+    1 · La primera vez, con red, pulsa <b>Precargar alumnos</b>: los grupos se guardan en este aparato y ya no hacen falta más.<br>
+    2 · En clase: curso → grupo → qué corriges → nº → <b>Abrir</b>. Cada nota se guarda sola al escribirla.<br>
+    3 · En casa: <b>Copiar para Claude</b> (o Copiar TODO) y pégalo en la conversación. El texto ya lleva el prompt.<br>
+    Nada sale de este aparato hasta que tú lo copies. Sin Netlify, sin login.
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const SB_URL='https://woiptkyrxkbpnvioypit.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXB0a3lyeGticG52aW95cGl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0NzI2ODYsImV4cCI6MjA5MjA0ODY4Nn0.B2nKgj5rD0rkdLeMIrd9KgD8lUPWsBT4Y7aCtmnvbjA';
+const GRUPOS={ '4Ge':['4A','4B'], '2Gp':['2GpC','2GpF'] };
+const TIPOS={
+  '4Ge':[ ['ritmo','Ritmo','ritmo',1], ['dictado','Dictado','dictado',1], ['entonacion','Entonación','entonacion',1], ['teoria','Teoría','teoria',1] ],
+  '2Gp':[ ['ritmo_entonado','Ritmo entonado','ritmo_entonado',2], ['dictado','Dictado','dictado',1], ['teoria','Teoría','teoria',1] ]
+};
+const LS_AL='emerg_alumnos_v1', LS_COR='emerg_correcciones_v1';
+const $=s=>document.querySelector(s);
+const st={curso:null,grupo:null,tipo:null};
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+$('#fecha').value=hoy();
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600);}
+function leer(k,def){try{return JSON.parse(localStorage.getItem(k)||'null')??def;}catch(e){return def;}}
+function escribir(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('No se pudo guardar');}}
+function alumnos(){return leer(LS_AL,{});}
+function correcciones(){return leer(LS_COR,{});}
+function tipoDef(){return (TIPOS[st.curso]||[]).find(t=>t[0]===st.tipo);}
+function claveActual(){return [$('#fecha').value,st.grupo,st.tipo,($('#numero').value||'').trim()].join('|');}
+
+/* ---------- selección ---------- */
+document.querySelectorAll('[data-curso]').forEach(b=>b.addEventListener('click',()=>{
+  st.curso=b.dataset.curso; st.grupo=null; st.tipo=null;
+  document.querySelectorAll('[data-curso]').forEach(x=>x.classList.toggle('on',x===b));
+  pintarGrupos(); pintarTipos(); $('#c-lista').hidden=true;
+}));
+function pintarGrupos(){
+  const f=$('#f-grupo'); f.querySelectorAll('button').forEach(x=>x.remove());
+  (GRUPOS[st.curso]||[]).forEach(g=>{const b=document.createElement('button');b.className='btn';b.textContent=g;
+    b.addEventListener('click',()=>{st.grupo=g;f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});f.appendChild(b);});
+}
+function pintarTipos(){
+  const f=$('#f-tipo'); f.querySelectorAll('button').forEach(x=>x.remove());
+  (TIPOS[st.curso]||[]).forEach(t=>{const b=document.createElement('button');b.className='btn tipo';b.style.setProperty('--tc','var(--'+t[2]+')');b.textContent=t[1];
+    b.addEventListener('click',()=>{st.tipo=t[0];f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});f.appendChild(b);});
+}
+
+/* ---------- abrir una corrección ---------- */
+$('#btn-abrir').addEventListener('click',()=>{
+  if(!st.curso||!st.grupo||!st.tipo){toast('Elige curso, grupo y qué corriges');return;}
+  if(!($('#numero').value||'').trim()){toast('Pon el nº de lección o dictado');return;}
+  abrir(claveActual());
+});
+function abrir(clave){
+  const [fecha,grupo,tipo,numero]=clave.split('|');
+  st.curso=Object.keys(GRUPOS).find(c=>GRUPOS[c].includes(grupo)); st.grupo=grupo; st.tipo=tipo;
+  $('#fecha').value=fecha; $('#numero').value=numero;
+  document.querySelectorAll('[data-curso]').forEach(x=>x.classList.toggle('on',x.dataset.curso===st.curso));
+  pintarGrupos(); pintarTipos();
+  $('#f-grupo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.textContent===grupo));
+  $('#f-tipo').querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',TIPOS[st.curso][i][0]===tipo));
+  const td=tipoDef(); const al=(alumnos()[grupo]||[]);
+  const cor=correcciones(); const datos=cor[clave]||{notas:{}};
+  const card=$('#c-lista'); card.hidden=false; card.style.setProperty('--tc','var(--'+td[2]+')');
+  $('#tit-lista').textContent=grupo+' · '+td[1]+' nº '+numero+' · '+fecha.split('-').reverse().join('/');
+  const L=$('#lista'); L.innerHTML='';
+  if(!al.length){L.innerHTML='<div class="sub">Este grupo no está precargado en este aparato. Pulsa <b>Precargar alumnos</b> abajo (con red) o añade nombres a mano.</div>';}
+  al.forEach((a,i)=>{
+    const d=document.createElement('div'); d.className='al';
+    const n=datos.notas[a.id]||{};
+    d.innerHTML='<span class="n">'+(i+1)+'</span><span class="nom">'+esc(a.n)+' <small>'+esc(a.a)+'</small></span>'
+      +'<span class="notas">'+(td[3]===2
+        ?'<input class="nota" data-k="r" inputmode="decimal" placeholder="R" value="'+(n.r??'')+'"><input class="nota" data-k="e" inputmode="decimal" placeholder="E" value="'+(n.e??'')+'">'
+        :'<input class="nota" data-k="r" inputmode="decimal" placeholder="—" value="'+(n.r??'')+'">')
+      +'<button class="btn aus'+(n.aus?' on':'')+'" title="Ausente">AUS</button></span>';
+    d.querySelectorAll('.nota').forEach(inp=>{colorear(inp);inp.addEventListener('input',()=>{colorear(inp);guardar(clave,a.id,d);});});
+    d.querySelector('.aus').addEventListener('click',ev=>{ev.currentTarget.classList.toggle('on');guardar(clave,a.id,d);});
+    L.appendChild(d);
+  });
+  // añadir a mano
+  const add=document.createElement('div'); add.className='fila'; add.style.marginTop='10px';
+  add.innerHTML='<input type="text" id="add-nom" placeholder="Añadir alumno a mano" style="flex:1;min-width:160px"><button class="btn sec" id="add-btn">＋</button>';
+  L.appendChild(add);
+  add.querySelector('#add-btn').addEventListener('click',()=>{const v=(add.querySelector('#add-nom').value||'').trim(); if(!v)return;
+    const A=alumnos(); A[grupo]=A[grupo]||[]; A[grupo].push({id:'manual:'+v,n:v,a:''}); escribir(LS_AL,A); abrir(clave);});
+  if(!cor[clave]){cor[clave]={curso:st.curso,grupo,tipo,numero,fecha,notas:{},creado:new Date().toISOString()};escribir(LS_COR,cor);}
+  $('#estado').textContent=''; pintarHist();
+  setTimeout(()=>{const f=L.querySelector('.nota'); if(f&&!f.value) f.focus();},50);
+}
+function colorear(inp){const v=parseFloat(String(inp.value).replace(',','.'));inp.classList.remove('ok','mal');if(!isNaN(v))inp.classList.add(v<5?'mal':'ok');}
+function guardar(clave,id,fila){
+  const cor=correcciones(); const c=cor[clave]; if(!c)return;
+  const n={}; fila.querySelectorAll('.nota').forEach(i=>{const v=String(i.value).trim().replace(',','.'); if(v!=='')n[i.dataset.k]=v;});
+  if(fila.querySelector('.aus').classList.contains('on'))n.aus=true;
+  if(Object.keys(n).length)c.notas[id]=n; else delete c.notas[id];
+  c.actualizado=new Date().toISOString(); escribir(LS_COR,cor);
+  const e=$('#estado'); e.textContent='Guardado · '+Object.keys(c.notas).length+' alumnos con nota'; e.className='estado ok';
+  pintarHist();
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---------- historial ---------- */
+function pintarHist(){
+  const cor=correcciones(); const ks=Object.keys(cor).sort((a,b)=>(cor[b].actualizado||cor[b].creado||'').localeCompare(cor[a].actualizado||cor[a].creado||''));
+  const h=$('#hist'); h.innerHTML='';
+  if(!ks.length){h.innerHTML='<span class="sub">Todavía ninguna.</span>';return;}
+  ks.forEach(k=>{const c=cor[k]; const td=(TIPOS[c.curso]||[]).find(t=>t[0]===c.tipo)||['','?','ritmo'];
+    const b=document.createElement('button'); b.className='btn'; b.style.setProperty('--tc','var(--'+td[2]+')');
+    b.innerHTML='<span class="b"></span><span class="t">'+esc(c.grupo)+' · '+esc(td[1])+' nº '+esc(c.numero)+'<small>'+esc(c.fecha.split('-').reverse().join('/'))+' · '+Object.keys(c.notas).length+' notas</small></span><span class="k">abrir ›</span>';
+    b.addEventListener('click',()=>abrir(k)); h.appendChild(b);});
+}
+
+/* ---------- exportar ---------- */
+function texto(claves){
+  const cor=correcciones(); const A=alumnos();
+  let out='No me ha funcionado la aplicación principal y he tenido que introducir las notas manualmente en la aplicación de emergencia. Fíjate en el grupo, el tipo de prueba y el número de lección/dictado e introduce estos resultados en la tabla correspondiente de Resultados y Evaluación del Diario (las mismas tablas donde escriben las apps de corrección). Si algo no cuadra, pregúntame antes de escribir nada.\n\n';
+  claves.forEach(k=>{const c=cor[k]; if(!c)return; const td=(TIPOS[c.curso]||[]).find(t=>t[0]===c.tipo)||['','?'];
+    out+='=== '+c.curso+' · grupo '+c.grupo+' · '+td[1]+' nº '+c.numero+' · fecha '+c.fecha+' ===\n';
+    (A[c.grupo]||[]).forEach(a=>{const n=c.notas[a.id]; if(!n)return;
+      out+='- '+a.n+' '+a.a+': '+(n.aus?'AUSENTE':(c.tipo==='ritmo_entonado'?('ritmo '+(n.r??'—')+' · entonación '+(n.e??'—')):(n.r??'—')))+'\n';});
+    out+='\n';});
+  return out;
+}
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado');}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copiado');}catch(_){toast('No se pudo copiar');}ta.remove();}}
+$('#btn-copiar').addEventListener('click',()=>copiar(texto([claveActual()])));
+$('#btn-todo').addEventListener('click',()=>copiar(texto(Object.keys(correcciones()))));
+$('#btn-json').addEventListener('click',()=>{const k=claveActual();const c=correcciones()[k];if(!c)return;
+  const blob=new Blob([JSON.stringify({alumnos:alumnos()[c.grupo]||[],correccion:c},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='emergencia-'+c.grupo+'-'+c.tipo+'-'+c.numero+'-'+c.fecha+'.json';a.click();});
+$('#btn-borrar').addEventListener('click',()=>{const k=claveActual();if(!confirm('¿Vaciar esta corrección de este aparato?'))return;const cor=correcciones();delete cor[k];escribir(LS_COR,cor);$('#c-lista').hidden=true;pintarHist();});
+
+/* ---------- precarga de alumnos (Supabase, solo lectura) ---------- */
+$('#btn-precarga').addEventListener('click',async()=>{
+  const e=$('#estado-precarga'); e.textContent='Cargando…'; e.className='estado';
+  try{
+    const h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
+    const g=await (await fetch(SB_URL+'/rest/v1/grupos_canon?select=id,codigo&curso_escolar=eq.26-27',{headers:h})).json();
+    if(!Array.isArray(g))throw new Error('grupos');
+    const ids=g.map(x=>x.id).join(',');
+    const al=await (await fetch(SB_URL+'/rest/v1/alumnos_canon?select=id,nombre,apellidos,orden,grupo_id&grupo_id=in.('+ids+')&order=orden,apellidos',{headers:h})).json();
+    if(!Array.isArray(al))throw new Error('alumnos');
+    const A={}; g.forEach(x=>{A[x.codigo]=al.filter(a=>a.grupo_id===x.id&&!/tester/i.test(a.apellidos||'')).map(a=>({id:a.id,n:a.nombre,a:a.apellidos}));});
+    // conserva los añadidos a mano
+    const prev=alumnos(); Object.keys(prev).forEach(gr=>{(prev[gr]||[]).filter(a=>String(a.id).startsWith('manual:')).forEach(a=>{A[gr]=A[gr]||[];A[gr].push(a);});});
+    escribir(LS_AL,A);
+    e.textContent='✓ '+Object.keys(A).map(k=>k+' ('+A[k].length+')').join(' · ')+' · guardados en este aparato'; e.className='estado ok';
+  }catch(err){e.textContent='No hay red o Supabase no responde. Los grupos que ya tenías siguen guardados.'; e.className='estado err';}
+});
+pintarHist();
+const A0=alumnos(); if(Object.keys(A0).length){$('#estado-precarga').textContent='Alumnos en este aparato: '+Object.keys(A0).map(k=>k+' ('+A0[k].length+')').join(' · ');}
+})();
+</script>
+</body></html>
