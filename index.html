@@ -3,7 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#c4121e">
+<!-- (22-sep-2026) icono de Iago para la pantalla de inicio (iPad/iPhone y Android). apple-touch-icon
+     va SIN query y a 180 px; el manifest solo para Android/Chrome (en iOS manifest y apple-touch-icon
+     no se llevan bien, lección aprendida en el Diario el 14-sep). -->
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="apple-mobile-web-app-title" content="Emergencia">
 <title>Notas de emergencia</title>
 <style>
 :root{
@@ -251,6 +257,31 @@ $('#btn-precarga').addEventListener('click',async()=>{
 });
 pintarHist();
 const A0=alumnos(); if(Object.keys(A0).length){$('#estado-precarga').textContent='Alumnos en este aparato: '+Object.keys(A0).map(k=>k+' ('+A0[k].length+')').join(' · ');}
+})();
+</script>
+<script>
+/* (22-sep-2026, Iago) RESISTENCIA EN CLASE · registro del service worker (sw.js).
+   Guarda la app en el aparato para que abra aunque Netlify falle. Si hay
+   versión nueva, avisa con una banda arriba; tocarla recarga. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  function banda() {
+    if (document.getElementById('sw-nueva')) return;
+    var b = document.createElement('button');
+    b.id = 'sw-nueva'; b.type = 'button';
+    b.textContent = '⟳ Versión nueva lista · tocar para recargar';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;margin:0;border:0;padding:10px 14px;' +
+      'font:800 13px system-ui,-apple-system,sans-serif;background:#ffd600;color:#0b1020;cursor:pointer;' +
+      'padding-top:calc(10px + env(safe-area-inset-top))';
+    b.addEventListener('click', function () { location.reload(); });
+    document.body.appendChild(b);
+  }
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('[sw] no registrado', e && e.message); });
+    navigator.serviceWorker.addEventListener('message', function (ev) {
+      if (ev.data && ev.data.tipo === 'nueva-version') banda();
+    });
+  });
 })();
 </script>
 </body></html>
